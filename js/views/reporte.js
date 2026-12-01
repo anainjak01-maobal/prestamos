@@ -69,6 +69,24 @@ export function render(app, _p, query) {
   const neto = (a) => a.ganancia - a.retiros - a.descuento;
   const menos = (v) => `<td class="num">${v ? '− ' + money(v) : '—'}</td>`;
   const guardan = ultimo.socios.filter((x) => !x.participa && x.socio.pctGanancia !== undefined);
+
+  // Estado de cuenta de cada socio al final del rango: capital + ganancia − gastos − retiros − descuentos − deuda.
+  const cuentas = ultimo.socios.filter((x) => x.participa || x.base > 0 || x.deuda > 0).map((x) => {
+    const id = x.socio.id;
+    const a = porSocio.get(id) || { ganancia: 0, retiros: 0, descuento: 0 };
+    let bruto = 0, aportes = 0, retirosCapital = 0;
+    for (const i of infos) {
+      const y = i.socios.find((z) => z.socio.id === id);
+      if (!y) continue;
+      if (y.participa) bruto += Math.round(i.pactada * y.pct);
+      aportes += y.aportes; retirosCapital += y.retiros;
+    }
+    const gastosParte = Math.max(0, bruto - a.ganancia); // la parte = (pactada − gastos) × %
+    const gananciaLibre = a.ganancia - a.retiros - a.descuento;
+    return { socio: x.socio, pct: x.pct, participa: x.participa, capital: x.base, aportes, retirosCapital, bruto, gastosParte,
+      retiros: a.retiros, descuento: a.descuento, deuda: x.deuda, gananciaLibre, total: x.base + gananciaLibre - x.deuda };
+  });
+  const linea = (t, v, signo = '', extra = '') => `<dt${extra}>${t}</dt><dd${extra}>${signo && v ? signo + ' ' : ''}${money(v)}</dd>`;
   const rango = desde === hasta ? nombreMes(desde) : `${nombreMes(desde)} a ${nombreMes(hasta)}`;
   const negocio = s.config.negocio || 'Control de Cobros';
 
@@ -122,6 +140,27 @@ export function render(app, _p, query) {
       <p class="rep-nota">A recibir = ganancia − retiros de ganancia que ya sacó − deuda con el negocio. Si sale negativo, el socio ya retiró más de lo que le tocaba.${retirosSinSocio ? ` <b>Hay ${money(retirosSinSocio)} en retiros sin socio asignado</b> (no se le descuentan a nadie).` : ''}</p>
       ${reparto.some((a) => a.notas.length) ? `<p class="rep-nota">Descuentos: ${reparto.filter((a) => a.notas.length).map((a) => `<b>${esc(a.socio.nombre)}</b> — ${esc(a.notas.join('; '))}`).join(' · ')}</p>` : ''}`
       : '<p class="rep-nota">No hay % de ganancia asignado a los socios (Capital y socios → socio → lápiz).</p>'}
+
+      ${cuentas.length ? `<h3>Estado de cuenta de cada socio al ${esc(fdate(ultimo.corte))}</h3>
+      <p class="rep-nota" style="margin-top:0">Lo que le corresponde a cada uno: su capital más su parte de la ganancia del periodo (${esc(rango)}), menos su parte de los gastos, lo que ya sacó y lo que debe.</p>
+      ${cuentas.map((c) => `<div class="rep-socio">
+        <div class="rep-socio-h"><b>${esc(c.socio.nombre)}</b><span>${c.participa ? `${pctTxt(c.pct)} de la ganancia` : 'Sin parte en la ganancia'}</span></div>
+        <dl class="rep-kv">
+          ${linea('Capital aportado', c.capital)}
+          ${c.aportes || c.retirosCapital ? `<dt class="rep-sub">En el periodo: ${c.aportes ? `aportó ${money(c.aportes)}` : ''}${c.aportes && c.retirosCapital ? ' · ' : ''}${c.retirosCapital ? `retiró ${money(c.retirosCapital)} de su capital` : ''}</dt><dd class="rep-sub"></dd>` : ''}
+          ${c.participa ? `${linea(`+ Su ganancia (${pctTxt(c.pct)} de la pactada)`, c.bruto)}
+          ${linea('− Su parte de los gastos', c.gastosParte, '−')}
+          ${linea('− Retiros de ganancia que ya sacó', c.retiros, '−')}
+          ${c.descuento ? linea('− Descuentos', c.descuento, '−') : ''}` : ''}
+          ${c.deuda ? linea('− Le debe al negocio (préstamos sin interés)', c.deuda, '−') : ''}
+          ${linea('<b>= Le corresponde</b>', c.total, '', ' class="rep-tot"')}
+        </dl>
+        ${c.participa ? `<p class="rep-nota">De eso: capital ${money(c.capital)} y ganancia por sacar ${money(c.gananciaLibre)}${c.gananciaLibre < 0 ? ' (ya sacó más de lo que le tocaba)' : ''}.</p>` : ''}
+      </div>`).join('')}
+      <div class="rep-socio rep-socio-total"><dl class="rep-kv">
+        ${linea('<b>Total de todos los socios</b>', sum(cuentas, (c) => c.total), '', ' class="rep-tot"')}
+      </dl>
+      <p class="rep-nota">La ganancia es la <b>pactada</b> (como acordaron repartir): incluye intereses que todavía están por cobrar (${money(r.interesesPorCobrar)} al ${esc(fdate(ultimo.corte))}). La ganancia, los gastos y los retiros son solo del periodo del reporte: para ver todo lo acumulado, elige “Desde” el primer mes en que empezaron a repartir con la app.${retirosSinSocio ? ` Hay ${money(retirosSinSocio)} en retiros sin socio asignado que no se le descuentan a nadie.` : ''}</p></div>` : ''}
 
       <h3>Cartera en riesgo al ${esc(fdate(ultimo.corte))}</h3>
       <div class="rep-tabla"><table>

@@ -397,6 +397,12 @@ main.view { flex: 1; padding: 4px 16px calc(var(--tabbar-h) + var(--safe-b) + 92
 .rep-kv { display: grid; grid-template-columns: 1fr auto; gap: 4px 14px; margin: 0; }
 .rep-kv dt { color: #4a525c; }
 .rep-kv dd { margin: 0; text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; }
+.rep-socio { border: 1px solid #d8dde3; border-radius: 10px; padding: 10px 12px; margin-top: 8px; break-inside: avoid; }
+.rep-socio-h { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; margin-bottom: 6px; }
+.rep-socio-h span { font-size: 11px; color: #6b7480; }
+.rep-socio-total { background: #e6f4f1; border-color: #9fd3c9; }
+.rep-kv .rep-tot { border-top: 1px dashed #c3cad2; padding-top: 5px; margin-top: 2px; font-size: 1.05em; }
+.rep-kv .rep-sub { font-size: 11px; color: #6b7480; margin-top: -2px; }
 @media (min-width: 560px) { .rep-kpis { grid-template-columns: repeat(4, 1fr); } }
 
 @media print {
