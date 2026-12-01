@@ -27,5 +27,15 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
-      - id: deployment
+      # A veces GitHub todavía no encuentra el paquete recién subido ("No artifacts named github-pages").
+      # Si el primer intento falla, espera un poco y lo intenta otra vez.
+      - id: deployment1
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - if: steps.deployment1.outcome == 'failure'
+        run: sleep 30
+      - id: deployment2
+        if: steps.deployment1.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+      - id: deployment
+        run: echo "page_url=${{ steps.deployment1.outputs.page_url || steps.deployment2.outputs.page_url }}" >> "$GITHUB_OUTPUT"
