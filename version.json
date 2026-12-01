@@ -1,9 +1,8 @@
 {
-  "version": "1.22.0",
-  "fecha": "2026-11-30",
+  "version": "1.22.1",
+  "fecha": "2026-12-01",
   "novedades": [
-    "Gastos y retiros: nueva tarjeta “Retiros por socio” con cuánto ha sacado cada uno. Toca un socio y ves solo sus retiros con la suma.",
-    "Arriba eliges “Por mes” o “Todo el tiempo” (agrupado por mes, con el subtotal de cada mes), y filtras por Solo gastos, Solo retiros o por socio.",
-    "En la ficha de cada socio (Capital) aparece el total de sus retiros de ganancia, con acceso al detalle."
+    "Nombres más claros: “Dinero en la calle” ahora se llama “Capital prestado (sin recuperar)”: la plata que salió de la caja y todavía no ha vuelto.",
+    "Nueva línea “Intereses por cobrar”: la ganancia que falta entrar. Capital prestado + intereses por cobrar = total deuda por cobrar (en el informe, el PDF, Estadísticas y el Excel)."
   ]
 }

@@ -137,13 +137,15 @@ export function render(app, _p, query) {
       <h3>Estado al ${esc(fdate(ultimo.corte))}</h3>
       <dl class="rep-kv">
         <dt>Capital base</dt><dd>${money(r.capitalBase)}</dd>
-        <dt>Dinero en la calle</dt><dd>${money(r.enCalle)}</dd>
-        <dt><b>Total deuda por cobrar</b></dt><dd><b>${money(r.porCobrar)}</b></dd>
+        <dt>Capital prestado (sin recuperar)</dt><dd>${money(r.enCalle)}</dd>
+        <dt>+ Intereses por cobrar</dt><dd>${money(r.interesesPorCobrar)}</dd>
+        <dt><b>= Total deuda por cobrar</b></dt><dd><b>${money(r.porCobrar)}</b></dd>
         ${r.deudaSocios ? `<dt>Le deben los socios (sin interés)</dt><dd>${money(r.deudaSocios)}</dd>` : ''}
         <dt>Disponible (caja)</dt><dd>${money(r.disponible)}</dd>
         <dt>Ganancia + adicionales (acumulada)</dt><dd>${money(r.gananciaTotal)}</dd>
         <dt>Ganancia + capital</dt><dd>${money(r.gananciaMasCapital)}</dd>
       </dl>
+      <p class="rep-nota">“Capital prestado (sin recuperar)” es la plata que salió de la caja y todavía no ha vuelto (cada pago devuelve primero el capital). “Intereses por cobrar” es la ganancia que falta entrar. Las dos juntas son el total que deben los clientes.</p>
 
       ${guardan.length ? `<h3>Dinero guardado (sin ganancia)</h3>
         <dl class="rep-kv">${guardan.map((x) => `<dt>${esc(x.socio.nombre)}</dt><dd>${money(x.base)}</dd>`).join('')}</dl>` : ''}

@@ -26,8 +26,8 @@ export function lista(app) {
       <div class="label">Capital base de los socios</div>
       <div class="big num">${money(r.capitalBase)}</div>
       <div class="split">
-        <div><span>En la calle</span><b class="num">${money(r.enCalle)}</b><span>capital prestado</span></div>
-        <div><span>Disponible (caja)</span><b class="num">${money(r.disponible)}</b><span>base + ganancia − calle − gastos − socios</span></div>
+        <div><span>Capital prestado</span><b class="num">${money(r.enCalle)}</b><span>sin recuperar</span></div>
+        <div><span>Disponible (caja)</span><b class="num">${money(r.disponible)}</b><span>base + ganancia − prestado − gastos − socios</span></div>
       </div>
     </div>
     <div class="kpis">

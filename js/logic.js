@@ -264,6 +264,8 @@ export function resumenGeneral(state, hoy = today()) {
     activos,
     porCobrar: sum(activos, (c) => c.saldo),
     enCalle,
+    // Total deuda por cobrar = capital prestado sin recuperar (enCalle) + intereses por cobrar.
+    interesesPorCobrar: sum(activos, (c) => c.saldo) - enCalle,
     aCobrarHoy: sum(activos, (c) => c.aCobrarHoy),
     cobradoHoy: sum(pagosHoy, (m) => m.valor),
     nCobrarHoy: activos.filter((c) => c.aCobrarHoy > 0).length,

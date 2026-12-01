@@ -73,7 +73,7 @@ export function render(app) {
       <button data-q="cierre"><span class="ico tone-ok">${icon('checkCircle')}</span>Cierre del día</button>
     </div>
     <div class="kpis" style="margin-top:14px">
-      <div class="kpi"><div class="ico tone-info">${icon('coins', 'sm')}</div><div class="v num">${money(r.enCalle)}</div><div class="l">Capital en la calle</div></div>
+      <div class="kpi"><div class="ico tone-info">${icon('coins', 'sm')}</div><div class="v num">${money(r.enCalle)}</div><div class="l">Capital prestado (sin recuperar)</div></div>
       <div class="kpi"><div class="ico tone-ok">${icon('trending', 'sm')}</div><div class="v num">${money(r.gananciaCobrada)}</div><div class="l">Ganancia cobrada</div></div>
       <div class="kpi"><div class="ico tone-violet">${icon('bank', 'sm')}</div><div class="v num">${money(r.disponible)}</div><div class="l">Disponible</div></div>
       <div class="kpi"><div class="ico tone-danger">${icon('alert', 'sm')}</div><div class="v num">${r.atrasados.length}</div><div class="l">Atrasados / vencidos</div></div>

@@ -82,8 +82,9 @@ export function render(app, _p, query) {
     <div class="card"><h3>Estado al ${esc(fdate(i.corte))}</h3>
       <dl class="kv">
         ${fila('Capital base', money(r.capitalBase))}
-        ${fila('Dinero en la calle', money(r.enCalle))}
-        ${fila('<b>Total deuda por cobrar</b>', `<b>${money(r.porCobrar)}</b>`)}
+        ${fila('Capital prestado <span class="small muted">(sin recuperar)</span>', money(r.enCalle))}
+        ${fila('+ Intereses por cobrar', money(r.interesesPorCobrar))}
+        ${fila('<b>= Total deuda por cobrar</b>', `<b>${money(r.porCobrar)}</b>`)}
         ${r.deudaSocios ? fila('Le deben los socios', money(r.deudaSocios), 'style="color:var(--warn)"') : ''}
         ${fila('Disponible (caja)', money(r.disponible), 'style="color:var(--ok)"')}
         ${fila('Ganancia + adicionales', money(r.gananciaTotal))}
@@ -186,8 +187,9 @@ async function compartir(i, mes) {
     '',
     `*Estado al ${fdate(i.corte)}*`,
     `Capital base: ${money(r.capitalBase)}`,
-    `Dinero en la calle: ${money(r.enCalle)}`,
-    `Total deuda por cobrar: ${money(r.porCobrar)}`,
+    `Capital prestado (sin recuperar): ${money(r.enCalle)}`,
+    `+ Intereses por cobrar: ${money(r.interesesPorCobrar)}`,
+    `= Total deuda por cobrar: ${money(r.porCobrar)}`,
     ...(r.deudaSocios ? [`Le deben los socios: ${money(r.deudaSocios)}`] : []),
     `Disponible (caja): ${money(r.disponible)}`,
     `Ganancia + adicionales (acumulada): ${money(r.gananciaTotal)}`,

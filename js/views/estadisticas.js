@@ -113,8 +113,9 @@ export function render(app) {
       <dl class="kv">
         <dt>Ganancia + adicionales</dt><dd>${money(r.gananciaTotal)}</dd>
         <dt>Ganancia ya cobrada</dt><dd>${money(r.gananciaCobrada)}</dd>
-        <dt>Capital en la calle</dt><dd>${money(r.enCalle)}</dd>
-        <dt>Por cobrar (capital + interés)</dt><dd>${money(r.porCobrar)}</dd>
+        <dt>Capital prestado (sin recuperar)</dt><dd>${money(r.enCalle)}</dd>
+        <dt>Intereses por cobrar</dt><dd>${money(r.interesesPorCobrar)}</dd>
+        <dt>Total por cobrar (capital + intereses)</dt><dd>${money(r.porCobrar)}</dd>
       </dl>
       <div class="progress dark" style="margin-top:14px"><i style="width:${Math.min(100, recuperacion)}%"></i></div>
       <div class="tiny muted">${recuperacion}% de la ganancia ya está cobrada</div>
