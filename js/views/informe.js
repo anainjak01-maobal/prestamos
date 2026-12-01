@@ -66,7 +66,8 @@ export function render(app, _p, query) {
         ${fila('Cobrado', `${money(i.cobrado)} <span class="small muted">(${i.nPagos})</span>`)}
         ${fila('Ganancia pactada', money(i.pactada))}
         ${fila('<span class="small muted">· Intereses de préstamos</span>', `<span class="small">${money(i.intereses)}</span>`)}
-        ${fila(`<span class="small muted">· Adicionales (${i.nAdicionales})</span>`, `<span class="small">${money(i.adicionales)}</span>`)}
+        ${fila(`<span class="small muted">· Adicionales (${i.nAdicionales})</span>`, `<span class="small">${money(i.adicionales - i.adicionalesHist)}</span>`)}
+        ${i.adicionalesHist ? fila('<span class="small muted">· Adicionales del Excel (sin fecha, se reparten este mes)</span>', `<span class="small">${money(i.adicionalesHist)}</span>`) : ''}
         ${fila('Gastos', '− ' + money(i.gastos), 'style="color:var(--danger)"')}
         ${fila('<b>Ganancia neta a repartir</b>', `<b>${money(i.aRepartir)}</b>`)}
         ${fila('Ganancia ya cobrada', money(i.gananciaCobrada), 'style="color:var(--ok)"')}

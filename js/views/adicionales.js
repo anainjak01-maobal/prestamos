@@ -64,6 +64,11 @@ export function render(app) {
         <div><span>Históricos (Excel)</span><b class="num">${money(totHist)}</b><span>ya cobrados</span></div>
       </div>
     </div>
+    ${totHist ? `<div class="card">
+      <h3 style="margin:0 0 4px">Reparto de los históricos</h3>
+      <p class="small muted" style="margin:0 0 10px">Los ${money(totHist)} del Excel ya se cobraron pero no se han repartido. Se suman a la <b>ganancia a repartir</b> del mes que elijas (en el informe y en el reporte PDF).</p>
+      <div class="field" style="margin:0"><label>Se reparten en el mes</label><input type="month" data-mes-hist value="${esc(s.config.mesAdicionalesHist || '')}"></div>
+    </div>` : ''}
     <button class="btn block" data-share style="margin-bottom:14px">${icon('share', 'sm')} Compartir detalle con los socios</button>
 
     <div class="section-title">De la app <span class="muted">${money(totApp)}</span></div>
@@ -87,6 +92,12 @@ export function render(app) {
     </div>`;
 
   main.parentElement.querySelectorAll('[data-share]').forEach((b) => (b.onclick = () => compartir(r, deApp, totApp, hist, manual, totHist)));
+  main.querySelector('[data-mes-hist]')?.addEventListener('change', async (e) => {
+    if (!e.target.value) return;
+    s.config.mesAdicionalesHist = e.target.value;
+    await app.save();
+    toast(`Los adicionales del Excel se reparten en ${e.target.value}`);
+  });
   main.addEventListener('click', (e) => {
     const t = e.target;
     const h = t.closest('[data-hist]');

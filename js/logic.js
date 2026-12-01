@@ -553,6 +553,14 @@ export function movsDeudaSocio(s) {
 /** Efecto de un movimiento de deuda de socio en la caja (+ entra, − sale). */
 export const efectoCajaDeuda = (d) => (d.tipo === 'prestamo' ? -d.valor : d.origen === 'caja' ? d.valor : 0);
 
+/**
+ * Adicionales históricos del Excel (sin fecha, ya cobrados): todavía no se habían repartido entre los socios.
+ * Se suman a la ganancia a repartir del mes config.mesAdicionalesHist ('AAAA-MM').
+ */
+export const adicionalesHistTotal = (state) => sum(state.adicionalesHist || [], (a) => Math.round(Number(a.valor) || 0))
+  + Math.round(Number(state.config?.adicionalesAnteriores) || 0);
+export const mesAdicionalesHist = (state) => state.config?.mesAdicionalesHist || null;
+
 /** Copia del estado con lo registrado hasta una fecha (incluida). Sirve para saber cómo estaba la caja ese día. */
 export function estadoAl(state, corte) {
   return {
@@ -588,7 +596,11 @@ export function informeMes(state, mes, hoy = today()) {
     }
   }
   const calcsHoy = vigentes.map((p) => calcular(p, hoy, state.config));
-  const pactada = gananciaPorMes(calcsHoy)[mes] || 0;
+  let pactada = gananciaPorMes(calcsHoy)[mes] || 0;
+  // Los adicionales del Excel (sin fecha) entran al reparto en el mes elegido.
+  const adicionalesHist = mesAdicionalesHist(state) === mes ? adicionalesHistTotal(state) : 0;
+  pactada += adicionalesHist;
+  adicionales += adicionalesHist;
   const terminados = calcsHoy.filter((c) => {
     if (c.estado !== 'pagado') return false;
     const f = (c.p.movs || []).filter((m) => m.tipo === 'pago' || m.tipo === 'renovacion').map((m) => m.fecha).sort();
@@ -649,7 +661,7 @@ export function informeMes(state, mes, hoy = today()) {
     mes, corte, finMes, enCurso: corte < finMes,
     prestado: sum(nuevos, (p) => p.capital), nNuevos: nuevos.length,
     cobrado, nPagos,
-    pactada, intereses: pactada - adicionales, adicionales, nAdicionales,
+    pactada, intereses: pactada - adicionales, adicionales, nAdicionales, adicionalesHist,
     gananciaCobrada, gastos: gm.gastos, retiros: gm.retiros, gananciaNeta, aRepartir,
     // Efectivo que entró (+) o salió (−) en el mes: cobrado − prestado − gastos − retiros de ganancia.
     flujo: cobrado - sum(nuevos, (p) => p.capital) - gm.gastos - gm.retiros - prestadoSocios + abonosSociosCaja,

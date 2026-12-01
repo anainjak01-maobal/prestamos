@@ -1,8 +1,9 @@
 {
-  "version": "1.23.0",
+  "version": "1.23.1",
   "fecha": "2026-12-01",
   "novedades": [
-    "Reporte PDF para socios: nueva sección “Estado de cuenta de cada socio”. A cada uno le muestra su capital, más su parte de la ganancia, menos su parte de los gastos, menos los retiros que ya sacó y lo que debe = lo que realmente le corresponde.",
-    "También dice cuánto de eso es capital y cuánta ganancia le queda por sacar, y el total de todos los socios."
+    "Los adicionales del Excel (sin fecha) ahora entran al reparto entre socios: se suman a la ganancia a repartir del mes que elijas.",
+    "El mes se elige en Inicio → Totales generales → Adicionales (“Se reparten en el mes”). Por defecto, el mes actual.",
+    "El informe del mes los muestra aparte, y el reporte PDF avisa si quedan fuera del periodo elegido."
   ]
 }

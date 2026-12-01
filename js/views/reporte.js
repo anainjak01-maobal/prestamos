@@ -1,7 +1,7 @@
 // Reporte por rango de meses para guardar en PDF (con la ventana de imprimir del teléfono → "Guardar como PDF").
 import { icon } from '../icons.js';
 import { $, esc, money, today, addMonths, monthKey, parseYmd, fdate, sum } from '../utils.js';
-import { informeMes } from '../logic.js';
+import { informeMes, adicionalesHistTotal, mesAdicionalesHist } from '../logic.js';
 import { toast } from '../ui.js';
 
 const MAX_MESES = 36;
@@ -122,6 +122,13 @@ export function render(app, _p, query) {
         <tbody>${infos.map((i) => `<tr><td>${esc(mesCorto(i.mes))}</td>${n(i.prestado)}${n(i.cobrado)}${n(i.intereses)}${n(i.adicionales)}${n(i.gastos)}<td class="num"><b>${money(i.aRepartir)}</b></td>${n(i.retiros)}${f(i.flujo)}</tr>`).join('')}</tbody>
         <tfoot><tr><td>Total</td>${n(T.prestado)}${n(T.cobrado)}${n(T.intereses)}${n(T.adicionales)}${n(T.gastos)}${n(T.aRepartir)}${n(T.retiros)}${f(T.flujo)}</tr></tfoot>
       </table></div>
+      ${(() => {
+        const tot = adicionalesHistTotal(s), mesH = mesAdicionalesHist(s);
+        if (!tot || !mesH) return '';
+        return mesH >= desde && mesH <= hasta
+          ? `<p class="rep-nota">Los adicionales incluyen <b>${money(tot)}</b> de adicionales del Excel (sin fecha, ya cobrados), que se reparten en ${esc(nombreMes(mesH))}.</p>`
+          : `<p class="rep-nota"><b>Ojo:</b> los ${money(tot)} de adicionales del Excel (sin fecha) se reparten en ${esc(nombreMes(mesH))}, fuera de este periodo, así que no están en este reparto. El mes se cambia en Inicio → Totales → Adicionales.</p>`;
+      })()}
       <p class="rep-nota">Neta a repartir = ganancia pactada (intereses de los préstamos del mes + adicionales) − gastos. <b>Flujo de caja</b> = cobrado − prestado − gastos − retiros de ganancia: el efectivo que entró (+) o salió (−) de la caja. Préstamos nuevos: ${T.nNuevos} · terminados: ${T.terminados} · ganancia ya cobrada en el rango: ${money(T.gananciaCobrada)}.</p>
 
       <h3>Gastos por categoría</h3>

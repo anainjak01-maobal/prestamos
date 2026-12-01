@@ -40,6 +40,8 @@ function migrate(s) {
   s.socios ||= [];
   s.gastos ||= [];
   s.adicionalesHist ||= [];
+  // Adicionales del Excel sin repartir: por defecto entran al reparto del mes actual (se cambia en Adicionales).
+  if (!s.config.mesAdicionalesHist && (s.adicionalesHist.length || Number(s.config.adicionalesAnteriores))) s.config.mesAdicionalesHist = today().slice(0, 7);
   s.formato = FORMATO;
   return s;
 }
