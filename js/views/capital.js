@@ -81,6 +81,13 @@ export function socio(app, id) {
         <div><span>Retiros</span><b class="num">${money(retiros)}</b></div>
       </div>
     </div>
+    ${(() => {
+      const rg = (app.state.gastos || []).filter((g) => g.tipo === 'retiro' && g.socioId === so.id);
+      return rg.length ? `<a class="card row between" href="#/gastos?socio=${so.id}" style="text-decoration:none;color:inherit;padding:12px 14px">
+        <span class="row" style="gap:10px"><span class="ico tone-violet" style="width:34px;height:34px;border-radius:11px;display:grid;place-items:center">${icon('arrowOut', 'sm')}</span>
+        <span><b>Retiros de ganancia</b><br><span class="small muted">${rg.length} retiro${rg.length === 1 ? '' : 's'} · toca para ver el detalle</span></span></span>
+        <b class="num" style="color:var(--violet)">${money(rg.reduce((a, g) => a + g.valor, 0))}</b></a>` : '';
+    })()}
     <div class="btn-row" style="margin-bottom:14px">
       <button class="btn" data-mov="retiro">${icon('arrowOut', 'sm')} Retiro</button>
       <button class="btn primary" data-mov="aporte">${icon('arrowIn', 'sm')} Aporte</button>
