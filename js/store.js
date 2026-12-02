@@ -29,6 +29,7 @@ export function emptyState() {
     socios: [],
     gastos: [],            // { id, ts, fecha, tipo: 'gasto' | 'retiro', categoria, valor, nota }
     adicionalesHist: [],   // adicionales históricos del Excel, ya cobrados: { id, nombre, clienteId, valor, nota, fila, origen }
+    ajustesCaja: [],       // cuadres de caja: { id, ts, fecha, valor (real − calculado), real, calculado, nota }
   };
 }
 
@@ -40,6 +41,7 @@ function migrate(s) {
   s.socios ||= [];
   s.gastos ||= [];
   s.adicionalesHist ||= [];
+  s.ajustesCaja ||= [];
   // Adicionales del Excel sin repartir: por defecto entran al reparto del mes actual (se cambia en Adicionales).
   if (!s.config.mesAdicionalesHist && (s.adicionalesHist.length || Number(s.config.adicionalesAnteriores))) s.config.mesAdicionalesHist = today().slice(0, 7);
   s.formato = FORMATO;

@@ -187,6 +187,7 @@ export function render(app, _p, query) {
         <dt>+ Intereses por cobrar</dt><dd>${money(r.interesesPorCobrar)}</dd>
         <dt><b>= Total deuda por cobrar</b></dt><dd><b>${money(r.porCobrar)}</b></dd>
         ${r.deudaSocios ? `<dt>Le deben los socios (sin interés)</dt><dd>${money(r.deudaSocios)}</dd>` : ''}
+        ${r.ajusteCaja ? `<dt>Cuadres de caja (incluidos en el disponible)</dt><dd>${money(r.ajusteCaja)}</dd>` : ''}
         <dt>Disponible (caja)</dt><dd>${money(r.disponible)}</dd>
         <dt>Ganancia + adicionales (acumulada)</dt><dd>${money(r.gananciaTotal)}</dd>
         <dt>Ganancia + capital</dt><dd>${money(r.gananciaMasCapital)}</dd>

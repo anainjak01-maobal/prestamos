@@ -1,7 +1,7 @@
 // Capital de los socios: aportes, retiros y saldo de base de cada uno.
 import { icon } from '../icons.js';
 import { $, esc, money, num, fdate, today, uid, parseMoney, avatarTone, initials } from '../utils.js';
-import { resumenGeneral, movsSocio, saldoSocio, saldoDeudaSocio, movsDeudaSocio } from '../logic.js';
+import { resumenGeneral, movsSocio, saldoSocio, saldoDeudaSocio, movsDeudaSocio, estadoAl } from '../logic.js';
 import { sheet, toast, field, moneyField, confirmDialog, emptyState, afterLayers, segHtml, segValue } from '../ui.js';
 import * as store from '../store.js';
 
@@ -27,7 +27,7 @@ export function lista(app) {
       <div class="big num">${money(r.capitalBase)}</div>
       <div class="split">
         <div><span>Capital prestado</span><b class="num">${money(r.enCalle)}</b><span>sin recuperar</span></div>
-        <div><span>Disponible (caja)</span><b class="num">${money(r.disponible)}</b><span>base + ganancia − prestado − gastos − socios</span></div>
+        <div><span>Disponible (caja)</span><b class="num">${money(r.disponible)}</b><span>${r.ajusteCaja ? 'con los cuadres de caja' : 'base + ganancia − prestado − gastos − socios'}</span></div>
       </div>
     </div>
     <div class="kpis">
@@ -36,6 +36,18 @@ export function lista(app) {
       ${r.porRetirar ? `<a class="kpi" href="#/transferencias" style="grid-column:1/-1"><div class="ico tone-info">${icon('transfer', 'sm')}</div><div class="v num">${money(r.porRetirar)}</div><div class="l">De la caja, en cuentas por retirar (${r.nPorRetirar} transferencia${r.nPorRetirar === 1 ? '' : 's'}) · en efectivo ${money(r.enEfectivo)}</div></a>` : ''}
       ${r.deudaSocios ? `<div class="kpi" style="grid-column:1/-1"><div class="ico tone-warn">${icon('user', 'sm')}</div><div class="v num">${money(r.deudaSocios)}</div><div class="l">Le deben los socios (préstamos sin interés)</div></div>` : ''}
     </div>
+    ${(() => {
+      const aj = [...(s.ajustesCaja || [])].sort((a, b) => (b.fecha > a.fecha ? 1 : b.fecha < a.fecha ? -1 : (b.ts || 0) - (a.ts || 0)));
+      return `<div class="card" data-cuadre-card>
+        <div class="row between"><h3 style="margin:0">Cuadre de caja</h3>${aj.length ? `<span class="small muted">Último: ${fdate(aj[0].fecha)}</span>` : ''}</div>
+        <p class="small muted" style="margin:6px 0 10px">${aj.length ? 'Si al contar la plata no te da lo mismo que el disponible, vuelve a cuadrar.' : 'Si al contar la plata (efectivo + cuentas) no te da lo mismo que el disponible, cuádrala: la app guarda la diferencia como ajuste.'}</p>
+        <button class="btn block" data-cuadrar>${icon('check', 'sm')} Cuadrar caja</button>
+        ${aj.length ? `<div class="list" style="margin:12px 0 0;box-shadow:none;border:1px solid var(--border)">${aj.map((a) => `
+          <div class="item" data-ajuste="${a.id}" style="cursor:pointer"><div class="grow"><div class="t">${fdate(a.fecha)}</div><div class="s ellipsis">${esc(a.nota || 'Cuadre de caja')} · contó ${money(a.real)}</div></div>
+          <div class="end"><span class="amt num" style="color:${a.valor < 0 ? 'var(--danger)' : 'var(--ok)'}">${a.valor > 0 ? '+' : ''}${money(a.valor)}</span></div></div>`).join('')}</div>
+          <p class="tiny muted" style="margin:6px 2px 0">Total de ajustes: <b>${money(r.ajusteCaja)}</b>. Solo corrigen la caja: no cambian las ganancias ni el reparto entre socios.</p>` : ''}
+      </div>`;
+    })()}
     <a class="btn primary block" href="#/informe" style="margin-bottom:14px">${icon('file', 'sm')} Informe del mes para socios</a>
     <div class="section-title">Socios <span class="muted">${s.socios.length}</span></div>
     ${s.socios.length ? `<div class="list">${s.socios.map((so) => {
@@ -46,8 +58,11 @@ export function lista(app) {
           ${debe > 0 ? `<div class="s" style="color:var(--warn);font-weight:650">Debe ${money(debe)}</div>` : ''}</div>
         <div class="end"><span class="amt num">${money(saldoSocio(so))}</span>${r.capitalBase > 0 ? `<span class="small muted">${Math.round((saldoSocio(so) / r.capitalBase) * 100)}% del capital</span>` : ''}</div></div>`;
     }).join('')}</div>` : emptyState('bank', 'Sin socios registrados', 'Agrega a cada socio con su aporte de capital.')}
-    <p class="tiny muted" style="margin:6px 4px">El <b>disponible</b> (la caja) es el capital de los socios más la ganancia ya cobrada, menos el capital que está prestado a clientes, los gastos y retiros${r.gastos + r.retiros ? ` (${money(r.gastos + r.retiros)})` : ''} y lo que le deben los socios${r.deudaSocios ? ` (${money(r.deudaSocios)})` : ''}.</p>`;
+    <p class="tiny muted" style="margin:6px 4px">El <b>disponible</b> (la caja) es el capital de los socios más la ganancia ya cobrada, menos el capital que está prestado a clientes, los gastos y retiros${r.gastos + r.retiros ? ` (${money(r.gastos + r.retiros)})` : ''} y lo que le deben los socios${r.deudaSocios ? ` (${money(r.deudaSocios)})` : ''}${r.ajusteCaja ? `, más los cuadres de caja (${money(r.ajusteCaja)})` : ''}.</p>`;
   main.addEventListener('click', (e) => {
+    if (e.target.closest('[data-cuadrar]')) return abrirCuadre(app);
+    const aj = e.target.closest('[data-ajuste]');
+    if (aj) return verAjuste(app, (s.ajustesCaja || []).find((a) => a.id === aj.dataset.ajuste));
     const it = e.target.closest('[data-href]');
     if (it) app.go(it.dataset.href);
   });
@@ -355,6 +370,86 @@ function abrirMovSocio(app, so, tipo, mov = null) {
         toast('Movimiento eliminado');
         afterLayers(() => app.refresh());
       });
+    },
+  });
+}
+
+// ---- Cuadre de caja ----
+/** Cuenta la plata real y guarda la diferencia con el disponible calculado como un ajuste de caja. */
+function abrirCuadre(app) {
+  const s = app.state;
+  const hoy = today();
+  const primero = !(s.ajustesCaja || []).length;
+  sheet({
+    title: 'Cuadrar caja',
+    ico: 'check',
+    tone: 'tone-ok',
+    body: `<p class="small muted" style="margin-top:-6px">Cuenta toda la plata del negocio: el <b>efectivo</b> más lo que está en <b>cuentas</b> (Nequi, banco) sin sacar. No cuentes lo que está prestado a clientes.</p>
+      ${field('Fecha del conteo', `<input type="date" name="fecha" value="${hoy}" max="${hoy}">`)}
+      <div class="summary" data-calc></div>
+      ${moneyField('real', '¿Cuánto hay realmente?', '')}
+      ${field('Nota', `<input name="nota" value="${primero ? 'Ganancias repartidas antes de la app' : 'Cuadre de caja'}">`, 'Por qué no cuadraba (ej. ganancias repartidas antes de la app, retiro sin anotar).')}
+      <div class="summary" data-dif></div>
+      <button class="btn primary block" data-ok>${icon('check', 'sm')} Guardar cuadre</button>`,
+    onMount(el, api) {
+      const q = (n) => $(`[name=${n}]`, el);
+      let calc = 0;
+      const upd = () => {
+        const f = q('fecha').value || hoy;
+        const r = resumenGeneral(estadoAl(s, f), f);
+        calc = r.disponible;
+        $('[data-calc]', el).innerHTML = `<div class="r"><span>La app calcula al ${fdate(f)}</span><b>${money(calc)}</b></div>
+          ${r.porRetirar ? `<div class="r small muted"><span>de eso, en cuentas por retirar</span><span>${money(r.porRetirar)}</span></div>` : ''}`;
+        const real = parseMoney(q('real').value);
+        const dif = real - calc;
+        $('[data-dif]', el).innerHTML = q('real').value.trim()
+          ? `<div class="r total"><span>${dif === 0 ? 'Cuadra exacto' : dif < 0 ? 'Falta en caja' : 'Sobra en caja'}</span><b style="color:${dif < 0 ? 'var(--danger)' : 'var(--ok)'}">${dif > 0 ? '+' : ''}${money(dif)}</b></div>
+             <div class="r small muted"><span>Desde ese día el disponible queda en ${money(real)}.</span></div>`
+          : '<div class="r small muted"><span>Escribe lo que contaste para ver la diferencia.</span></div>';
+      };
+      q('fecha').addEventListener('change', upd);
+      q('real').addEventListener('input', upd);
+      upd();
+      setTimeout(() => q('real').focus(), 280);
+      $('[data-ok]', el).onclick = async () => {
+        if (!q('real').value.trim()) return toast('Escribe cuánto hay en caja', 'err');
+        const real = parseMoney(q('real').value);
+        if (real < 0) return toast('El valor no puede ser negativo', 'err');
+        const dif = real - calc;
+        if (dif === 0) { api.close(); return toast('La caja cuadra: no hace falta ajuste'); }
+        s.ajustesCaja ||= [];
+        s.ajustesCaja.push({ id: uid(), ts: Date.now(), fecha: q('fecha').value || hoy, valor: dif, real, calculado: calc, nota: q('nota').value.trim() });
+        await app.save();
+        api.close();
+        toast(`Caja cuadrada en ${money(real)}`);
+        app.refresh();
+      };
+    },
+  });
+}
+
+function verAjuste(app, a) {
+  if (!a) return;
+  sheet({
+    title: 'Cuadre de caja',
+    ico: 'check',
+    tone: 'tone-info',
+    body: `<div class="summary">
+        <div class="r"><span>Fecha</span><b>${fdate(a.fecha)}</b></div>
+        <div class="r"><span>La app calculaba</span><b>${money(a.calculado)}</b></div>
+        <div class="r"><span>Contaste</span><b>${money(a.real)}</b></div>
+        <div class="r total"><span>Ajuste</span><b style="color:${a.valor < 0 ? 'var(--danger)' : 'var(--ok)'}">${a.valor > 0 ? '+' : ''}${money(a.valor)}</b></div>
+        ${a.nota ? `<div class="r"><span>Nota</span><b>${esc(a.nota)}</b></div>` : ''}</div>
+      <button class="btn danger block" data-del>${icon('trash', 'sm')} Eliminar este cuadre</button>`,
+    onMount(el, api) {
+      $('[data-del]', el).onclick = async () => {
+        if (!(await confirmDialog({ title: '¿Eliminar el cuadre?', text: `La caja volverá a calcularse sin este ajuste de ${money(a.valor)}.`, ok: 'Eliminar', danger: true }))) return;
+        app.state.ajustesCaja = (app.state.ajustesCaja || []).filter((x) => x !== a);
+        await app.save();
+        api.close();
+        toast('Cuadre eliminado');
+        app.refresh();
+      };
     },
   });
 }

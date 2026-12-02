@@ -78,6 +78,7 @@ export function hojasExcel(state, rango = null, hoy = today()) {
         ['Ganancia cobrada', r.gananciaCobrada],
         ['Capital de los socios', r.capitalBase],
         ['Le deben los socios', r.deudaSocios || 0],
+        ...(r.ajusteCaja ? [['Cuadres de caja (incluidos en el disponible)', r.ajusteCaja]] : []),
         ['Disponible (caja)', r.disponible],
         ['De eso, en cuentas por retirar', r.porRetirar || 0],
         ['Préstamos activos', String(r.activos.length)],

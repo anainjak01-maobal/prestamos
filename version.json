@@ -1,9 +1,9 @@
 {
-  "version": "1.23.1",
+  "version": "1.24.0",
   "fecha": "2026-12-01",
   "novedades": [
-    "Los adicionales del Excel (sin fecha) ahora entran al reparto entre socios: se suman a la ganancia a repartir del mes que elijas.",
-    "El mes se elige en Inicio → Totales generales → Adicionales (“Se reparten en el mes”). Por defecto, el mes actual.",
-    "El informe del mes los muestra aparte, y el reporte PDF avisa si quedan fuera del periodo elegido."
+    "Nuevo “Cuadre de caja” (Más → Capital y socios): cuentas la plata real (efectivo + cuentas), la escribes y la app deja el disponible igual a lo que tienes.",
+    "La diferencia queda guardada como ajuste, con fecha y nota (por ejemplo, ganancias repartidas antes de la app). Solo corrige la caja: no cambia las ganancias ni el reparto.",
+    "El informe, el reporte PDF y el Excel muestran los cuadres de caja incluidos en el disponible."
   ]
 }

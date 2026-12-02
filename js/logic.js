@@ -249,7 +249,10 @@ export function resumenGeneral(state, hoy = today()) {
   const adicionales = sum(vigentes, (c) => c.adicionales) + adicionalesAnteriores;
   // Los adicionales anteriores (del Excel) ya se cobraron: cuentan como ganancia cobrada y entran al disponible.
   const gananciaCobrada = sum(calcs, (c) => c.gananciaCobrada) + adicionalesAnteriores;
-  const disponible = capitalBase + gananciaCobrada - enCalle - gastos - retiros - deudaSocios;
+  // Cuadres de caja: diferencia entre lo que había de verdad y lo que calculaba la app (p. ej. ganancias
+  // repartidas antes de usar la app, o retiros que no se anotaron). Solo corrigen la caja, no la ganancia.
+  const ajusteCaja = sum(state.ajustesCaja || [], (a) => Math.round(Number(a.valor) || 0));
+  const disponible = capitalBase + gananciaCobrada - enCalle - gastos - retiros - deudaSocios + ajusteCaja;
   const pendientesTr = transferencias(state, hoy).filter((t) => t.pendiente);
   const porRetirar = sum(pendientesTr, (t) => t.m.valor);
   return {
@@ -276,6 +279,7 @@ export function resumenGeneral(state, hoy = today()) {
     gananciaPactada: sum(calcs, (c) => c.interesesPactados),
     capitalBase,
     deudaSocios,
+    ajusteCaja,
     disponible,
     // Pagos que llegaron por transferencia y siguen en la cuenta (Nequi, banco…): son parte del disponible.
     porRetirar,
@@ -568,6 +572,7 @@ export function estadoAl(state, corte) {
     prestamos: state.prestamos.filter((p) => p.fecha <= corte).map((p) => ({ ...p, movs: (p.movs || []).filter((m) => m.fecha <= corte) })),
     socios: state.socios.map((s) => ({ ...s, movs: (s.movs || []).filter((m) => m.fecha <= corte), deudas: (s.deudas || []).filter((d) => d.fecha <= corte) })),
     gastos: (state.gastos || []).filter((g) => g.fecha <= corte),
+    ajustesCaja: (state.ajustesCaja || []).filter((a) => a.fecha <= corte),
   };
 }
 

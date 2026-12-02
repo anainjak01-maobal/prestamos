@@ -87,6 +87,7 @@ export function render(app, _p, query) {
         ${fila('+ Intereses por cobrar', money(r.interesesPorCobrar))}
         ${fila('<b>= Total deuda por cobrar</b>', `<b>${money(r.porCobrar)}</b>`)}
         ${r.deudaSocios ? fila('Le deben los socios', money(r.deudaSocios), 'style="color:var(--warn)"') : ''}
+        ${r.ajusteCaja ? fila('<span class="small muted">· Cuadres de caja (incluidos)</span>', `<span class="small">${money(r.ajusteCaja)}</span>`) : ''}
         ${fila('Disponible (caja)', money(r.disponible), 'style="color:var(--ok)"')}
         ${fila('Ganancia + adicionales', money(r.gananciaTotal))}
         ${fila('Ganancia + capital', money(r.gananciaMasCapital))}
